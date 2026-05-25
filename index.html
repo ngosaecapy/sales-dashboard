@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Command Center — CPH / NGO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── Reset & Base ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0a0b0f;
+  --surface:    #111318;
+  --surface2:   #181b22;
+  --border:     #232730;
+  --border2:    #2e3340;
+  --text:       #e8eaf0;
+  --muted:      #6b7280;
+  --accent:     #f0c040;
+  --accent2:    #3b82f6;
+  --accent3:    #10b981;
+  --danger:     #ef4444;
+  --warn:       #f59e0b;
+
+  --todo-bg:    #1a1f2e;
+  --prog-bg:    #1a2318;
+  --done-bg:    #1a1a2e;
+  --block-bg:   #2a1a1a;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Typography ───────────────────────────────────────────────────── */
+.mono { font-family: 'DM Mono', monospace; }
+
+/* ── Header ───────────────────────────────────────────────────────── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,11,15,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 56px;
+}
+
+.logo {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.logo span { color: var(--muted); font-weight: 400; }
+
+nav { display: flex; gap: .25rem; }
+nav a {
+  padding: .45rem 1rem;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted);
+  border-radius: 6px;
+  transition: all .18s;
+}
+nav a:hover, nav a.active { color: var(--text); background: var(--surface2); }
+
+.last-update {
+  font-family: 'DM Mono', monospace;
+  font-size: .7rem;
+  color: var(--muted);
+}
+.last-update span { color: var(--accent3); }
+
+/* ── Layout ───────────────────────────────────────────────────────── */
+.page { display: none; padding: 2rem; max-width: 1440px; margin: 0 auto; }
+.page.active { display: block; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+/* ── Section Title ────────────────────────────────────────────────── */
+.section-title {
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── KPI Grid ─────────────────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+.kpi-card {
+  background: var(--surface);
+  padding: 1.4rem 1.6rem;
+  transition: background .15s;
+}
+.kpi-card:hover { background: var(--surface2); }
+.kpi-label {
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .5rem;
+}
+.kpi-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+}
+.kpi-value.accent { color: var(--accent); }
+.kpi-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: .72rem;
+  color: var(--muted);
+  margin-top: .4rem;
+}
+.kpi-sub.up { color: var(--accent3); }
+.kpi-sub.down { color: var(--danger); }
+
+/* ── Chart cards ──────────────────────────────────────────────────── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.charts-grid.triple { grid-template-columns: 1.6fr 1fr 1fr; }
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.4rem;
+}
+.chart-card.full { grid-column: 1 / -1; }
+.chart-title {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+}
+.chart-wrap { position: relative; }
+
+/* ── Ranking Table ────────────────────────────────────────────────── */
+.rank-list { list-style: none; }
+.rank-item {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: .7rem;
+  padding: .65rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.rank-item:last-child { border-bottom: none; }
+.rank-num {
+  font-family: 'DM Mono', monospace;
+  font-size: .65rem;
+  color: var(--muted);
+  text-align: right;
+}
+.rank-name {
+  font-size: .82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rank-bar-wrap { position: relative; height: 4px; background: var(--border); border-radius: 2px; margin-top: 3px; }
+.rank-bar { height: 4px; border-radius: 2px; background: var(--accent); transition: width .8s cubic-bezier(.16,1,.3,1); }
+.rank-bar.blue { background: var(--accent2); }
+.rank-bar.green { background: var(--accent3); }
+.rank-monto {
+  font-family: 'DM Mono', monospace;
+  font-size: .72rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* ── Objetivos ────────────────────────────────────────────────────── */
+.obj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.obj-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.4rem;
+}
+.obj-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+.obj-marca {
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.obj-edit-btn {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  font-size: .65rem;
+  padding: .2rem .5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transition: all .15s;
+}
+.obj-edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.obj-progress-wrap {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: .6rem;
+}
+.obj-progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  transition: width 1s cubic-bezier(.16,1,.3,1);
+}
+.obj-progress-bar.over { background: linear-gradient(90deg, var(--accent3), #6ee7b7); }
+.obj-progress-bar.warn { background: linear-gradient(90deg, var(--warn), #fcd34d); }
+.obj-progress-bar.low  { background: linear-gradient(90deg, var(--danger), #fca5a5); }
+
+.obj-stats {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: .7rem;
+}
+.obj-real { color: var(--text); }
+.obj-target { color: var(--muted); }
+.obj-pct { font-weight: 500; }
+.obj-pct.over { color: var(--accent3); }
+.obj-pct.warn { color: var(--warn); }
+.obj-pct.low  { color: var(--danger); }
+
+.add-obj-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .8rem;
+  background: none;
+  border: 1px dashed var(--border2);
+  border-radius: 12px;
+  color: var(--muted);
+  font-family: 'Syne', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .2s;
+}
+.add-obj-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── Modal ────────────────────────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 2rem;
+  width: 420px;
+  max-width: 95vw;
+  animation: slideUp .2s ease;
+}
+@keyframes slideUp { from { transform: translateY(20px); opacity:0; } to { transform:none; opacity:1; } }
+.modal h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1.4rem;
+  color: var(--accent);
+}
+.form-group { margin-bottom: 1rem; }
+.form-label {
+  display: block;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .4rem;
+}
+.form-input, .form-select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: .6rem .8rem;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: .85rem;
+  transition: border-color .15s;
+}
+.form-input:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--accent2);
+}
+.form-select option { background: var(--surface2); }
+.modal-actions { display: flex; gap: .6rem; margin-top: 1.4rem; justify-content: flex-end; }
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: .55rem 1.2rem;
+  font-family: 'Syne', sans-serif;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.btn-primary:hover { opacity: .85; }
+.btn-cancel {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: .55rem 1rem;
+  font-family: 'Syne', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-cancel:hover { border-color: var(--text); color: var(--text); }
+
+/* ── Tablero de Tareas ────────────────────────────────────────────── */
+.board-controls {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.board-filter {
+  display: flex;
+  gap: .25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .25rem;
+}
+.filter-btn {
+  padding: .3rem .8rem;
+  font-family: 'Syne', sans-serif;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  color: var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.filter-btn.active, .filter-btn:hover { background: var(--surface2); color: var(--text); }
+
+.add-task-btn {
+  margin-left: auto;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: .4rem 1rem;
+  font-family: 'Syne', sans-serif;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.add-task-btn:hover { opacity: .85; }
+
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.kanban-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.col-header {
+  padding: .8rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.col-title {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.col-count {
+  font-family: 'DM Mono', monospace;
+  font-size: .68rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: .1rem .4rem;
+  border-radius: 4px;
+  color: var(--muted);
+}
+.col-todo    .col-title { color: var(--accent2); }
+.col-prog    .col-title { color: var(--accent3); }
+.col-done    .col-title { color: var(--muted); }
+.col-blocked .col-title { color: var(--danger); }
+
+.col-body {
+  padding: .75rem;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+.task-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .85rem;
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+}
+.task-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.task-card.priority-alta  { border-left: 3px solid var(--danger); }
+.task-card.priority-media { border-left: 3px solid var(--warn); }
+.task-card.priority-baja  { border-left: 3px solid var(--accent2); }
+
+.task-title {
+  font-size: .82rem;
+  font-weight: 600;
+  margin-bottom: .5rem;
+  line-height: 1.3;
+}
+.task-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: .15rem .45rem;
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--muted);
+}
+.tag.brand { background: rgba(59,130,246,.15); color: var(--accent2); }
+.tag.persona { background: rgba(240,192,64,.12); color: var(--accent); }
+.task-due {
+  font-family: 'DM Mono', monospace;
+  font-size: .65rem;
+  color: var(--muted);
+}
+.task-due.overdue { color: var(--danger); }
+
+.task-actions {
+  display: flex;
+  gap: .3rem;
+  margin-top: .6rem;
+}
+.task-btn {
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: .2rem .5rem;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  transition: all .15s;
+}
+.task-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.task-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .charts-grid { grid-template-columns: 1fr; }
+  .charts-grid.triple { grid-template-columns: 1fr; }
+  .kanban { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  header { padding: 0 1rem; }
+  .page { padding: 1rem; }
+  .kanban { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">Sales<span>HQ</span></div>
+  <nav>
+    <a href="#" class="active" onclick="showPage('dashboard',this)">Dashboard</a>
+    <a href="#" onclick="showPage('objetivos',this)">Objetivos</a>
+    <a href="#" onclick="showPage('analisis',this)">Análisis</a>
+    <a href="#" onclick="showPage('tablero',this)">Tablero</a>
+  </nav>
+  <div class="last-update mono">Actualizado: <span id="last-update-date">—</span></div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE 1 — DASHBOARD
+════════════════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+
+  <div class="section-title">KPIs Principales — <span id="kpi-year">2025</span></div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Ventas Año Actual</div>
+      <div class="kpi-value accent mono" id="kpi-ventas">—</div>
+      <div class="kpi-sub" id="kpi-crec">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ventas Año Anterior</div>
+      <div class="kpi-value mono" id="kpi-ventas-ant">—</div>
+      <div class="kpi-sub" id="kpi-year-ant-label">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Unidades Vendidas</div>
+      <div class="kpi-value mono" id="kpi-units">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Clientes Activos</div>
+      <div class="kpi-value mono" id="kpi-clients">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Marcas Activas</div>
+      <div class="kpi-value mono" id="kpi-brands">—</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card full">
+      <div class="chart-title">Evolución Mensual — Año Actual vs Anterior</div>
+      <div class="chart-wrap"><canvas id="chart-linea" height="90"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Marcas</div>
+      <ul class="rank-list" id="rank-marcas"></ul>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Categorías</div>
+      <ul class="rank-list" id="rank-cats"></ul>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Distribución por División</div>
+      <div class="chart-wrap"><canvas id="chart-div" height="220"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Comparativo Anual (GS Bn)</div>
+      <div class="chart-wrap"><canvas id="chart-anual" height="220"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE 2 — OBJETIVOS
+════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-objetivos">
+  <div class="section-title">Seguimiento de Objetivos de Venta</div>
+  <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.5rem;">
+    Define objetivos por marca/categoría y compará con las ventas reales del período actual.
+    Los datos se guardan en tu navegador.
+  </p>
+  <div class="obj-grid" id="obj-grid"></div>
+  <button class="add-obj-btn" onclick="openModal('obj')">+ Agregar Objetivo</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE 3 — ANÁLISIS
+════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-analisis">
+  <div class="section-title">Análisis Detallado de Ventas</div>
+
+  <div class="charts-grid">
+    <div class="chart-card full">
+      <div class="chart-title">Tendencia Histórica Mensual (todos los años)</div>
+      <div class="chart-wrap"><canvas id="chart-historico" height="100"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card full">
+      <div class="chart-title">Ventas por División — Año Actual</div>
+      <div class="chart-wrap"><canvas id="chart-div-bar" height="80"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Top Marcas — Detalle</div>
+      <ul class="rank-list" id="rank-marcas2"></ul>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top Categorías — Detalle</div>
+      <ul class="rank-list" id="rank-cats2"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE 4 — TABLERO
+════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-tablero">
+  <div class="section-title">Tablero de Tareas — Brand Managers &amp; Analistas</div>
+
+  <div class="board-controls">
+    <div class="board-filter">
+      <button class="filter-btn active" onclick="filterBoard('todos',this)">Todos</button>
+      <button class="filter-btn" onclick="filterBoard('brand',this)">Brand Mgr</button>
+      <button class="filter-btn" onclick="filterBoard('analista',this)">Analistas</button>
+    </div>
+    <div class="board-filter" id="persona-filter" style="flex-wrap:wrap;"></div>
+    <button class="add-task-btn" onclick="openModal('task')">+ Nueva Tarea</button>
+  </div>
+
+  <div class="kanban">
+    <div class="kanban-col col-todo">
+      <div class="col-header">
+        <span class="col-title">Pendiente</span>
+        <span class="col-count" id="cnt-todo">0</span>
+      </div>
+      <div class="col-body" id="col-todo"></div>
+    </div>
+    <div class="kanban-col col-prog">
+      <div class="col-header">
+        <span class="col-title">En Progreso</span>
+        <span class="col-count" id="cnt-prog">0</span>
+      </div>
+      <div class="col-body" id="col-prog"></div>
+    </div>
+    <div class="kanban-col col-done">
+      <div class="col-header">
+        <span class="col-title">Completado</span>
+        <span class="col-count" id="cnt-done">0</span>
+      </div>
+      <div class="col-body" id="col-done"></div>
+    </div>
+    <div class="kanban-col col-blocked">
+      <div class="col-header">
+        <span class="col-title">Bloqueado</span>
+        <span class="col-count" id="cnt-blocked">0</span>
+      </div>
+      <div class="col-body" id="col-blocked"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     MODALES
+════════════════════════════════════════════════════════════════════ -->
+<!-- Modal Objetivo -->
+<div class="modal-overlay" id="modal-obj">
+  <div class="modal">
+    <h3>Nuevo Objetivo de Venta</h3>
+    <div class="form-group">
+      <label class="form-label">Marca / Categoría</label>
+      <input class="form-input" id="obj-nombre" type="text" placeholder="ej: TOKYO, AIWA, TCL...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Período</label>
+      <select class="form-select" id="obj-periodo">
+        <option value="año">Año completo</option>
+        <option value="q1">Q1 (Ene-Mar)</option>
+        <option value="q2">Q2 (Abr-Jun)</option>
+        <option value="q3">Q3 (Jul-Sep)</option>
+        <option value="q4">Q4 (Oct-Dic)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Objetivo (GS)</label>
+      <input class="form-input" id="obj-target" type="number" placeholder="ej: 50000000000">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Responsable</label>
+      <input class="form-input" id="obj-resp" type="text" placeholder="Nombre del Brand Manager">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('obj')">Cancelar</button>
+      <button class="btn-primary" onclick="saveObjetivo()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tarea -->
+<div class="modal-overlay" id="modal-task">
+  <div class="modal">
+    <h3 id="task-modal-title">Nueva Tarea</h3>
+    <div class="form-group">
+      <label class="form-label">Título</label>
+      <input class="form-input" id="task-title" type="text" placeholder="Descripción de la tarea">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Asignado a</label>
+      <input class="form-input" id="task-persona" type="text" placeholder="Nombre del responsable">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Rol</label>
+      <select class="form-select" id="task-rol">
+        <option value="brand">Brand Manager</option>
+        <option value="analista">Analista</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Marca relacionada</label>
+      <input class="form-input" id="task-brand" type="text" placeholder="ej: TOKYO, TCL...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Estado</label>
+      <select class="form-select" id="task-status">
+        <option value="todo">Pendiente</option>
+        <option value="prog">En Progreso</option>
+        <option value="done">Completado</option>
+        <option value="blocked">Bloqueado</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Prioridad</label>
+      <select class="form-select" id="task-priority">
+        <option value="media">Media</option>
+        <option value="alta">Alta</option>
+        <option value="baja">Baja</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fecha límite</label>
+      <input class="form-input" id="task-due" type="date">
+    </div>
+    <input type="hidden" id="task-edit-id">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('task')">Cancelar</button>
+      <button class="btn-primary" onclick="saveTask()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// GLOBALS & STATE
+// ══════════════════════════════════════════════════════════════════
+let DATA = null;
+let TASKS = JSON.parse(localStorage.getItem('salesHQ_tasks') || '[]');
+let OBJETIVOS = JSON.parse(localStorage.getItem('salesHQ_objs') || '[]');
+let BOARD_FILTER = 'todos';
+let PERSONA_FILTER = null;
+let chartsInit = {};
+
+// ── Navigation ─────────────────────────────────────────────────────
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  el.classList.add('active');
+
+  if (id === 'analisis' && DATA && !chartsInit.analisis) {
+    chartsInit.analisis = true;
+    buildAnalisisCharts();
+  }
+  if (id === 'objetivos' && DATA) renderObjetivos();
+  if (id === 'tablero') renderBoard();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LOAD DATA
+// ══════════════════════════════════════════════════════════════════
+async function loadData() {
+  try {
+    const res = await fetch('data.json?v=' + Date.now());
+    DATA = await res.json();
+    document.getElementById('last-update-date').textContent = DATA.updated || '—';
+    renderDashboard();
+    renderObjetivos();
+    renderBoard();
+  } catch (e) {
+    console.error('Error cargando data.json:', e);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// FORMATTING
+// ══════════════════════════════════════════════════════════════════
+function fmtGS(n) {
+  if (n >= 1e12) return (n/1e12).toFixed(1) + 'T';
+  if (n >= 1e9)  return (n/1e9).toFixed(1) + 'Bn';
+  if (n >= 1e6)  return (n/1e6).toFixed(0) + 'M';
+  return n.toLocaleString('es-PY');
+}
+function fmtFull(n) {
+  return 'Gs. ' + n.toLocaleString('es-PY');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const k = DATA.kpis;
+  const cy = k.año_actual || 2025;
+  const py = k.año_anterior || 2024;
+
+  document.getElementById('kpi-year').textContent = cy;
+  document.getElementById('kpi-ventas').textContent = 'Gs. ' + fmtGS(k['ventas_' + cy] || k.ventas_2025);
+  document.getElementById('kpi-ventas-ant').textContent = 'Gs. ' + fmtGS(k['ventas_' + py] || k.ventas_2024);
+  document.getElementById('kpi-year-ant-label').textContent = py;
+  document.getElementById('kpi-units').textContent = (k.unidades_año_actual || k.unidades_2025 || 0).toLocaleString('es-PY');
+  document.getElementById('kpi-clients').textContent = (k.clientes_activos || 0).toLocaleString('es-PY');
+  document.getElementById('kpi-brands').textContent = k.marcas_activas || 0;
+
+  const pct = k.crecimiento_vs_año_ant_pct ?? k.crecimiento_vs_2024_pct ?? 0;
+  const crecEl = document.getElementById('kpi-crec');
+  crecEl.textContent = (pct >= 0 ? '+' : '') + pct + '% vs ' + py;
+  crecEl.className = 'kpi-sub ' + (pct >= 0 ? 'up' : 'down');
+
+  buildLineChart();
+  buildRankList('rank-marcas', DATA.top_marcas || DATA.top_marcas_2025, 'marca', '');
+  buildRankList('rank-cats',   DATA.top_categorias || DATA.top_categorias_2025, 'categoria', 'blue');
+  buildDivChart();
+  buildAnualChart();
+}
+
+function buildLineChart() {
+  const meses = DATA.meses;
+  const cy = String(DATA.kpis.año_actual || 2025);
+  const py = String(DATA.kpis.año_anterior || 2024);
+  const comp = DATA.comparativo_mensual;
+
+  const ctx = document.getElementById('chart-linea').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: meses,
+      datasets: [
+        {
+          label: cy,
+          data: meses.map(m => (comp[m]?.[cy] || 0) / 1e9),
+          borderColor: '#f0c040',
+          backgroundColor: 'rgba(240,192,64,.08)',
+          fill: true,
+          tension: .4,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          borderWidth: 2,
+        },
+        {
+          label: py,
+          data: meses.map(m => (comp[m]?.[py] || 0) / 1e9),
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59,130,246,.05)',
+          fill: true,
+          tension: .4,
+          pointRadius: 3,
+          borderWidth: 1.5,
+          borderDash: [4,4],
+        }
+      ]
+    },
+    options: chartOpts('Gs. Bn')
+  });
+}
+
+function buildRankList(id, items, key, barClass) {
+  const el = document.getElementById(id);
+  if (!items || !el) return;
+  const max = items[0]?.monto || 1;
+  el.innerHTML = items.map((it, i) => `
+    <li class="rank-item">
+      <span class="rank-num">${i+1}</span>
+      <div>
+        <div class="rank-name">${it[key]}</div>
+        <div class="rank-bar-wrap"><div class="rank-bar ${barClass}" style="width:${(it.monto/max*100).toFixed(1)}%"></div></div>
+      </div>
+      <span class="rank-monto">Gs. ${fmtGS(it.monto)}</span>
+    </li>`).join('');
+}
+
+function buildDivChart() {
+  const divs = DATA.divisiones || DATA.divisiones_2025;
+  if (!divs) return;
+  const ctx = document.getElementById('chart-div').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: divs.map(d => d.division),
+      datasets: [{
+        data: divs.map(d => d.monto / 1e9),
+        backgroundColor: [
+          '#f0c040','#3b82f6','#10b981','#f59e0b','#ef4444',
+          '#8b5cf6','#06b6d4','#ec4899','#84cc16'
+        ],
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'right', labels: { color: '#9ca3af', font: { family: 'DM Mono', size: 11 }, boxWidth: 12 }},
+        tooltip: { callbacks: { label: ctx => ` Gs. ${fmtGS(ctx.raw * 1e9)}` }}
+      }
+    }
+  });
+}
+
+function buildAnualChart() {
+  const va = DATA.ventas_anuales;
+  const years = Object.keys(va).filter(y => Object.values(va[y]).some(v => v > 0));
+  const totals = years.map(y => Object.values(va[y]).reduce((a,b) => a+b, 0));
+
+  const ctx = document.getElementById('chart-anual').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [{
+        label: 'Ventas Anuales',
+        data: totals.map(v => v / 1e9),
+        backgroundColor: years.map((y, i) => i === years.length - 1 ? '#f0c040' : '#3b82f6'),
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: chartOpts('Gs. Bn', false)
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ANÁLISIS
+// ══════════════════════════════════════════════════════════════════
+function buildAnalisisCharts() {
+  if (!DATA) return;
+  const va = DATA.ventas_anuales;
+  const meses = DATA.meses;
+  const years = Object.keys(va);
+  const colors = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#f0c040'];
+
+  // Histórico líneas
+  const ctx1 = document.getElementById('chart-historico').getContext('2d');
+  new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: meses,
+      datasets: years.map((y, i) => ({
+        label: y,
+        data: meses.map(m => (va[y][m] || 0) / 1e9),
+        borderColor: colors[i % colors.length],
+        backgroundColor: 'transparent',
+        tension: .4,
+        pointRadius: 3,
+        borderWidth: 2,
+      }))
+    },
+    options: chartOpts('Gs. Bn')
+  });
+
+  // División barras
+  const divs = DATA.divisiones || DATA.divisiones_2025;
+  const ctx2 = document.getElementById('chart-div-bar').getContext('2d');
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: divs.map(d => d.division),
+      datasets: [{
+        label: 'Ventas',
+        data: divs.map(d => d.monto / 1e9),
+        backgroundColor: '#3b82f6',
+        borderRadius: 5,
+        borderSkipped: false,
+        hoverBackgroundColor: '#f0c040',
+      }]
+    },
+    options: chartOpts('Gs. Bn', false)
+  });
+
+  buildRankList('rank-marcas2', DATA.top_marcas || DATA.top_marcas_2025, 'marca', '');
+  buildRankList('rank-cats2',   DATA.top_categorias || DATA.top_categorias_2025, 'categoria', 'blue');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// OBJETIVOS
+// ══════════════════════════════════════════════════════════════════
+function renderObjetivos() {
+  const grid = document.getElementById('obj-grid');
+  if (!DATA) return;
+
+  const cy = DATA.kpis.año_actual || 2025;
+  const allMarcas = DATA.top_marcas || DATA.top_marcas_2025 || [];
+
+  // Build a quick lookup for real sales
+  const salesByMarca = {};
+  allMarcas.forEach(m => salesByMarca[m.marca] = m.monto);
+
+  grid.innerHTML = OBJETIVOS.map((obj, i) => {
+    const real = salesByMarca[obj.nombre.toUpperCase()] || 0;
+    const pct  = obj.target > 0 ? (real / obj.target * 100) : 0;
+    const pctR = Math.min(pct, 100);
+    const cls  = pct >= 100 ? 'over' : pct >= 60 ? 'warn' : 'low';
+
+    return `
+    <div class="obj-card">
+      <div class="obj-header">
+        <div>
+          <div class="obj-marca">${obj.nombre}</div>
+          ${obj.resp ? `<div style="font-size:.7rem;color:var(--muted);margin-top:.2rem">${obj.resp} · ${obj.periodo}</div>` : ''}
+        </div>
+        <button class="obj-edit-btn" onclick="deleteObjetivo(${i})">Eliminar</button>
+      </div>
+      <div class="obj-progress-wrap">
+        <div class="obj-progress-bar ${cls}" style="width:${pctR}%"></div>
+      </div>
+      <div class="obj-stats">
+        <span class="obj-real">Real: Gs. ${fmtGS(real)}</span>
+        <span class="obj-target">Meta: Gs. ${fmtGS(obj.target)}</span>
+        <span class="obj-pct ${cls}">${pct.toFixed(1)}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function saveObjetivo() {
+  const nombre = document.getElementById('obj-nombre').value.trim();
+  const target = parseFloat(document.getElementById('obj-target').value);
+  const periodo = document.getElementById('obj-periodo').value;
+  const resp = document.getElementById('obj-resp').value.trim();
+  if (!nombre || !target) return;
+
+  OBJETIVOS.push({ nombre: nombre.toUpperCase(), target, periodo, resp });
+  localStorage.setItem('salesHQ_objs', JSON.stringify(OBJETIVOS));
+  closeModal('obj');
+  renderObjetivos();
+}
+
+function deleteObjetivo(i) {
+  OBJETIVOS.splice(i, 1);
+  localStorage.setItem('salesHQ_objs', JSON.stringify(OBJETIVOS));
+  renderObjetivos();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TABLERO KANBAN
+// ══════════════════════════════════════════════════════════════════
+function renderBoard() {
+  const cols = { todo: [], prog: [], done: [], blocked: [] };
+  const personas = new Set();
+
+  TASKS.forEach(t => {
+    if (t.persona) personas.add(t.persona);
+    const match =
+      BOARD_FILTER === 'todos' ||
+      (BOARD_FILTER === 'brand' && t.rol === 'brand') ||
+      (BOARD_FILTER === 'analista' && t.rol === 'analista');
+    const personaMatch = !PERSONA_FILTER || t.persona === PERSONA_FILTER;
+    if (match && personaMatch) cols[t.status || 'todo'].push(t);
+  });
+
+  // Render persona filter
+  const pf = document.getElementById('persona-filter');
+  const allPersonas = [...personas];
+  pf.innerHTML = allPersonas.map(p =>
+    `<button class="filter-btn ${PERSONA_FILTER === p ? 'active' : ''}" onclick="filterPersona('${p}',this)">${p}</button>`
+  ).join('');
+  if (PERSONA_FILTER) {
+    const clear = document.createElement('button');
+    clear.className = 'filter-btn';
+    clear.textContent = '✕ Limpiar';
+    clear.onclick = () => { PERSONA_FILTER = null; renderBoard(); };
+    pf.appendChild(clear);
+  }
+
+  ['todo','prog','done','blocked'].forEach(col => {
+    const el = document.getElementById('col-' + col);
+    const cnt = document.getElementById('cnt-' + col);
+    cnt.textContent = cols[col].length;
+    el.innerHTML = cols[col].map(t => renderTask(t)).join('');
+  });
+}
+
+function renderTask(t) {
+  const today = new Date().toISOString().split('T')[0];
+  const isOverdue = t.due && t.due < today && t.status !== 'done';
+  const nexts = { todo: 'prog', prog: 'done', done: 'todo', blocked: 'prog' };
+  const nextLabel = { todo: '▶ Iniciar', prog: '✓ Completar', done: '↺ Reabrir', blocked: '↑ Desbloquear' };
+
+  return `
+  <div class="task-card priority-${t.priority || 'media'}">
+    <div class="task-title">${t.title}</div>
+    <div class="task-meta">
+      ${t.persona ? `<span class="tag persona">${t.persona}</span>` : ''}
+      ${t.brand ? `<span class="tag brand">${t.brand}</span>` : ''}
+      ${t.due ? `<span class="task-due ${isOverdue ? 'overdue' : ''}">${isOverdue ? '⚠ ' : ''}${t.due}</span>` : ''}
+    </div>
+    <div class="task-actions">
+      <button class="task-btn" onclick="moveTask('${t.id}','${nexts[t.status || 'todo']}')">${nextLabel[t.status || 'todo']}</button>
+      <button class="task-btn" onclick="editTask('${t.id}')">Editar</button>
+      <button class="task-btn del" onclick="deleteTask('${t.id}')">✕</button>
+    </div>
+  </div>`;
+}
+
+function moveTask(id, newStatus) {
+  const t = TASKS.find(x => x.id === id);
+  if (t) { t.status = newStatus; saveTasks(); renderBoard(); }
+}
+
+function editTask(id) {
+  const t = TASKS.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('task-modal-title').textContent = 'Editar Tarea';
+  document.getElementById('task-title').value = t.title;
+  document.getElementById('task-persona').value = t.persona || '';
+  document.getElementById('task-rol').value = t.rol || 'brand';
+  document.getElementById('task-brand').value = t.brand || '';
+  document.getElementById('task-status').value = t.status || 'todo';
+  document.getElementById('task-priority').value = t.priority || 'media';
+  document.getElementById('task-due').value = t.due || '';
+  document.getElementById('task-edit-id').value = id;
+  openModal('task');
+}
+
+function deleteTask(id) {
+  TASKS = TASKS.filter(x => x.id !== id);
+  saveTasks();
+  renderBoard();
+}
+
+function saveTask() {
+  const id = document.getElementById('task-edit-id').value;
+  const task = {
+    id: id || Date.now().toString(),
+    title: document.getElementById('task-title').value.trim(),
+    persona: document.getElementById('task-persona').value.trim(),
+    rol: document.getElementById('task-rol').value,
+    brand: document.getElementById('task-brand').value.trim(),
+    status: document.getElementById('task-status').value,
+    priority: document.getElementById('task-priority').value,
+    due: document.getElementById('task-due').value,
+  };
+  if (!task.title) return;
+
+  if (id) {
+    const i = TASKS.findIndex(x => x.id === id);
+    if (i >= 0) TASKS[i] = task;
+  } else {
+    TASKS.push(task);
+  }
+  saveTasks();
+  closeModal('task');
+  renderBoard();
+}
+
+function saveTasks() { localStorage.setItem('salesHQ_tasks', JSON.stringify(TASKS)); }
+
+function filterBoard(f, el) {
+  BOARD_FILTER = f;
+  document.querySelectorAll('.board-filter .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderBoard();
+}
+
+function filterPersona(p) {
+  PERSONA_FILTER = PERSONA_FILTER === p ? null : p;
+  renderBoard();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// MODALES
+// ══════════════════════════════════════════════════════════════════
+function openModal(type) {
+  if (type === 'task') {
+    document.getElementById('task-modal-title').textContent = 'Nueva Tarea';
+    document.getElementById('task-title').value = '';
+    document.getElementById('task-persona').value = '';
+    document.getElementById('task-brand').value = '';
+    document.getElementById('task-status').value = 'todo';
+    document.getElementById('task-priority').value = 'media';
+    document.getElementById('task-due').value = '';
+    document.getElementById('task-edit-id').value = '';
+  }
+  document.getElementById('modal-' + type).classList.add('open');
+}
+
+function closeModal(type) {
+  document.getElementById('modal-' + type).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════════════════════════
+// CHART DEFAULTS
+// ══════════════════════════════════════════════════════════════════
+Chart.defaults.color = '#6b7280';
+Chart.defaults.font.family = 'DM Mono';
+Chart.defaults.font.size = 11;
+
+function chartOpts(yLabel, showLegend = true) {
+  return {
+    responsive: true,
+    plugins: {
+      legend: { display: showLegend, labels: { color: '#9ca3af', boxWidth: 12 }},
+      tooltip: {
+        callbacks: { label: ctx => ` Gs. ${fmtGS(ctx.raw * 1e9)}` },
+        backgroundColor: '#181b22',
+        borderColor: '#2e3340',
+        borderWidth: 1,
+      }
+    },
+    scales: {
+      x: { grid: { color: '#1e2229' }, ticks: { color: '#6b7280' }},
+      y: {
+        grid: { color: '#1e2229' },
+        ticks: { color: '#6b7280', callback: v => v + ' Bn' }
+      }
+    }
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+loadData();
+</script>
+</body>
+</html>

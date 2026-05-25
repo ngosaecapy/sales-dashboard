@@ -1,0 +1,344 @@
+{
+  "kpis": {
+    "ventas_2026": 49055005700,
+    "ventas_2025": 493304708790,
+    "unidades_año_actual": 75684,
+    "clientes_activos": 1444,
+    "marcas_activas": 14,
+    "crecimiento_vs_año_ant_pct": -90.1,
+    "año_actual": 2026,
+    "año_anterior": 2025
+  },
+  "ventas_anuales": {
+    "2022": {
+      "Enero": 86927056942,
+      "Febrero": 46966281979,
+      "Marzo": 58023935336,
+      "Abril": 55386209993,
+      "Mayo": 73118287581,
+      "Junio": 73693769618,
+      "Julio": 69407256414,
+      "Agosto": 81539541830,
+      "Septiembre": 62081362747,
+      "Octubre": 69156144282,
+      "Noviembre": 79548347935,
+      "Diciembre": 90106543738
+    },
+    "2023": {
+      "Enero": 64445246557,
+      "Febrero": 53568849136,
+      "Marzo": 63887939269,
+      "Abril": 56505591937,
+      "Mayo": 68988127892,
+      "Junio": 48401585844,
+      "Julio": 57849469507,
+      "Agosto": 78772557852,
+      "Septiembre": 85894968402,
+      "Octubre": 91819866796,
+      "Noviembre": 95357467020,
+      "Diciembre": 94729961215
+    },
+    "2024": {
+      "Enero": 68282119076,
+      "Febrero": 58863586945,
+      "Marzo": 63560529195,
+      "Abril": 74656641930,
+      "Mayo": 79521272457,
+      "Junio": 69290478226,
+      "Julio": 77260091444,
+      "Agosto": 77361855966,
+      "Septiembre": 103111548785,
+      "Octubre": 105987226835,
+      "Noviembre": 109261456666,
+      "Diciembre": 89022589763
+    },
+    "2025": {
+      "Enero": 73946040312,
+      "Febrero": 79658554884,
+      "Marzo": 76803819035,
+      "Abril": 83632754795,
+      "Mayo": 81023401370,
+      "Junio": 12811164151,
+      "Julio": 14433490692,
+      "Agosto": 14664264374,
+      "Septiembre": 14605970715,
+      "Octubre": 14294848018,
+      "Noviembre": 12679727890,
+      "Diciembre": 14750672554
+    },
+    "2026": {
+      "Enero": 10312121210,
+      "Febrero": 10962492267,
+      "Marzo": 10504824384,
+      "Abril": 8837908123,
+      "Mayo": 8437659716,
+      "Junio": 0,
+      "Julio": 0,
+      "Agosto": 0,
+      "Septiembre": 0,
+      "Octubre": 0,
+      "Noviembre": 0,
+      "Diciembre": 0
+    }
+  },
+  "top_marcas": [
+    {
+      "marca": "TCL",
+      "monto": 30049908523
+    },
+    {
+      "marca": "PHILIPS",
+      "monto": 6179531503
+    },
+    {
+      "marca": "MABE",
+      "monto": 5973482355
+    },
+    {
+      "marca": "IFFALCON",
+      "monto": 2976614044
+    },
+    {
+      "marca": "BLACK & DECKER",
+      "monto": 2293851396
+    },
+    {
+      "marca": "COMFORT ZONE",
+      "monto": 594912766
+    },
+    {
+      "marca": "AIWA",
+      "monto": 475026259
+    },
+    {
+      "marca": "NEWMAQ",
+      "monto": 430641335
+    },
+    {
+      "marca": "GARTHEN",
+      "monto": 83831983
+    },
+    {
+      "marca": "MONDIAL",
+      "monto": 826559
+    }
+  ],
+  "top_categorias": [
+    {
+      "categoria": "LEDS",
+      "monto": 18619821106
+    },
+    {
+      "categoria": "LAVARROPAS SUPERAUTOMATICO",
+      "monto": 4778053714
+    },
+    {
+      "categoria": "HELADERAS FRIO HUMEDO",
+      "monto": 3913707732
+    },
+    {
+      "categoria": "AIRES SPLITS PARED",
+      "monto": 3389158235
+    },
+    {
+      "categoria": "HELADERAS FRIO SECO",
+      "monto": 2687812251
+    },
+    {
+      "categoria": "LICUADORAS",
+      "monto": 1935060036
+    },
+    {
+      "categoria": "SECARROPAS CARGA FRONTAL",
+      "monto": 1404471404
+    },
+    {
+      "categoria": "CELULARES",
+      "monto": 1268099459
+    },
+    {
+      "categoria": "AIRES SPLIT CASETTE",
+      "monto": 1188609264
+    },
+    {
+      "categoria": "CAFETERAS",
+      "monto": 1062179551
+    }
+  ],
+  "divisiones": [
+    {
+      "division": "Distribución",
+      "monto": 32241496394
+    },
+    {
+      "division": "Otros",
+      "monto": 15449087710
+    },
+    {
+      "division": "Ofertas",
+      "monto": 265936902
+    },
+    {
+      "division": "Gastronomía",
+      "monto": -392472
+    },
+    {
+      "division": "Corporativo",
+      "monto": -3273468
+    }
+  ],
+  "comparativo_mensual": {
+    "Enero": {
+      "2026": 10312121210,
+      "2025": 73946040312
+    },
+    "Febrero": {
+      "2026": 10962492267,
+      "2025": 79658554884
+    },
+    "Marzo": {
+      "2026": 10504824384,
+      "2025": 76803819035
+    },
+    "Abril": {
+      "2026": 8837908123,
+      "2025": 83632754795
+    },
+    "Mayo": {
+      "2026": 8437659716,
+      "2025": 81023401370
+    },
+    "Junio": {
+      "2026": 0,
+      "2025": 12811164151
+    },
+    "Julio": {
+      "2026": 0,
+      "2025": 14433490692
+    },
+    "Agosto": {
+      "2026": 0,
+      "2025": 14664264374
+    },
+    "Septiembre": {
+      "2026": 0,
+      "2025": 14605970715
+    },
+    "Octubre": {
+      "2026": 0,
+      "2025": 14294848018
+    },
+    "Noviembre": {
+      "2026": 0,
+      "2025": 12679727890
+    },
+    "Diciembre": {
+      "2026": 0,
+      "2025": 14750672554
+    }
+  },
+  "top_vendedores": [
+    {
+      "vendedor": "ROA, HUGO",
+      "monto": 7975732566
+    },
+    {
+      "vendedor": "ISABEL ORTIZ - Z. y P.",
+      "monto": 4649285032
+    },
+    {
+      "vendedor": "IRIARTE, ROMINA",
+      "monto": 4434497122
+    },
+    {
+      "vendedor": "HECTOR MATHIAS ROJAS PEREIRA",
+      "monto": 3808307959
+    },
+    {
+      "vendedor": "SPAINI, CRISTINA",
+      "monto": 3435446982
+    },
+    {
+      "vendedor": "FATIMA M. GONZALEZ RODRIGUEZ",
+      "monto": 2979137445
+    },
+    {
+      "vendedor": "MARIA EMILIA PAREDES VILLAR",
+      "monto": 2816553904
+    },
+    {
+      "vendedor": "RIOS, LILIANA",
+      "monto": 2666075894
+    },
+    {
+      "vendedor": "NELSON EVER GAMARRA BENITEZ",
+      "monto": 2589234751
+    },
+    {
+      "vendedor": "ROSA MARIELA BRITEZ VILLALBA",
+      "monto": 2470136431
+    },
+    {
+      "vendedor": "FERNANDO FELIPE FERNANDEZ GONZALEZ",
+      "monto": 2399455836
+    },
+    {
+      "vendedor": "RAMONA CAROLINA ARIAS ORTEGA",
+      "monto": 2326220226
+    },
+    {
+      "vendedor": "LUIS ALBERTO LOPEZ ROJAS",
+      "monto": 1744455780
+    },
+    {
+      "vendedor": "EDUARDO DIAZ MENDEZ",
+      "monto": 1363470443
+    },
+    {
+      "vendedor": "NADIA VIRGINIA GONZALEZ ROLON",
+      "monto": 373426829
+    },
+    {
+      "vendedor": "ISABEL ORTIZ KOHLER",
+      "monto": 321534564
+    },
+    {
+      "vendedor": "PABLO DANIEL BURGUEZ CABRERA",
+      "monto": 318427700
+    },
+    {
+      "vendedor": "PERSONAL DE LA EMPRESA",
+      "monto": 249226963
+    },
+    {
+      "vendedor": "LAURENT NATALIA GONZALEZ FLORENTIN",
+      "monto": 229182198
+    },
+    {
+      "vendedor": "EUGENIO JESUS IZQUIERDO CRISTALDO",
+      "monto": 200472225
+    }
+  ],
+  "meses": [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre"
+  ],
+  "años": [
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+  ],
+  "updated": "2026-05-25"
+}
